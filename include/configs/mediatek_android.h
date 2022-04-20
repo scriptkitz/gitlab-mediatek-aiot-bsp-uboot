@@ -183,10 +183,11 @@
 			AB_SELECT_ARGS \
 			"part start mmc ${mmcdev} " RECOVERY_PARTITION "${slot_suffix} boot_start;" \
 			"part size mmc ${mmcdev} " RECOVERY_PARTITION "${slot_suffix} boot_size;" \
+			JUNELIFE_READ_EEPROM \
 			"if mmc read ${loadaddr} ${boot_start} ${boot_size}; then " \
 				PREPARE_FDT \
 				"echo Running Android Recovery...;" \
-				"setenv bootargs \"${bootargs} androidboot.serialno=${serial#} androidboot.hardware=${hardware} \" ; " \
+				"setenv bootargs \"${bootargs} androidboot.hardware=${hardware} \" ; " \
 				BOOT_CMD \
 			"fi;" \
 			"echo Failed to boot Android...;" \
@@ -205,13 +206,27 @@
 		AB_SELECT_ARGS \
 		"part start mmc ${mmcdev} " BOOT_PARTITION "${slot_suffix} boot_start;" \
 		"part size mmc ${mmcdev} " BOOT_PARTITION "${slot_suffix} boot_size;" \
+		JUNELIFE_READ_EEPROM \
 		"if mmc read ${loadaddr} ${boot_start} ${boot_size}; then " \
 			PREPARE_FDT \
-			"setenv bootargs \"${bootargs}" AB_BOOTARGS " androidboot.serialno=${serial#} androidboot.hardware=${hardware} \" ; " \
+			"setenv bootargs \"${bootargs}" AB_BOOTARGS " androidboot.hardware=${hardware} \" ; " \
 			"echo Running Android...;" \
 			BOOT_CMD \
 		"fi;" \
 		"echo Failed to boot Android...;\0"
+
+#define JUNELIFE_READ_OVEN_SERIALNO \
+	"eeprom read 56 ${loadaddr} c 32;" \
+	"mem2env ${loadaddr} 32 serial#;" \
+
+#define JUNELIFE_READ_MAIN_BOARD_SERIALNO \
+	"eeprom read 56 ${loadaddr} 2c 32;" \
+	"mem2env ${loadaddr} 32 board_mlb_id;" \
+
+#define JUNELIFE_READ_EEPROM \
+	JUNELIFE_READ_OVEN_SERIALNO \
+	JUNELIFE_READ_MAIN_BOARD_SERIALNO \
+	"setenv bootargs \"${bootargs} androidboot.serialno=${serial#} androidboot.board.mlb_id=${board_mlb_id}\";" \
 
 #define BOOTENV_DEV_NAME_SYSTEM(devtypeu, devtypel, instance)	\
 		"system "
@@ -249,7 +264,6 @@
 	ANDROIDBOOT_GET_CURRENT_SLOT_CMD   \
 	"dtb_index=0\0" \
 	"dtbo_index=0\0" \
-	"serial#=" SERIAL_ANDROID "\0" \
 	"hardware=" CONFIG_SYS_BOARD "\0" \
 	"loadaddr=0x50000000\0" \
 	"dtbaddr=0x54000000\0" \

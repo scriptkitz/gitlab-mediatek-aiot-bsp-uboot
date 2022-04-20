@@ -777,6 +777,10 @@ config CMD_STRINGS
 	  within the range are displayed. The minimum number of characters
 	  for a sequence to be considered a string can be provided.
 
+config CMD_MEM2ENV
+       bool "Set an environment variable based on memory"
+
+
 endmenu
 
 menu "Compression commands"
