@@ -104,3 +104,14 @@
 	dr_mode = "peripheral";
 	status = "okay";
 };
+
+&i2c5 {
+       status = "okay";
+
+       at24@56 {
+               compatible = "atmel,24c04";
+               pagesize = <16>;
+               size = <512>;
+               reg = <0x56>;
+       };
+};
