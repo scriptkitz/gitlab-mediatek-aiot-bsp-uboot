@@ -64,7 +64,7 @@
 	"fdt_resize=0x2000\0" \
 	"kernel_addr_r=0x45000000\0" \
 	"ramdisk_addr_r=0x48000000\0" \
-	"fdtfile=" CONFIG_DEFAULT_DEVICE_TREE ".dtb\0" \
+	"fdtfile=" CONFIG_DEFAULT_FDT_FILE ".dtb\0" \
 	BOOTENV
 
 #define CONFIG_SETUP_MEMORY_TAGS
